@@ -1,0 +1,214 @@
+    % Beamer presentation for UK Asylum Claims forecasting
+    \documentclass[aspectratio=169]{beamer}
+
+    \usepackage{graphicx}
+    \usepackage{amsmath}
+    \usepackage{booktabs}
+    \usepackage{siunitx}
+    \usepackage{hyperref}
+    \usepackage{xcolor}
+
+    % Color accents
+    \definecolor{accentA}{HTML}{2E86AB}
+    \definecolor{accentB}{HTML}{A23B72}
+    \definecolor{accentC}{HTML}{06A77D}
+
+    % Fill these before submission
+    \newcommand{\studentA}{Lastname1}
+    \newcommand{\studentB}{Lastname2}
+    \newcommand{\course}{Time Series Forecasting}
+    \newcommand{\projectTitle}{Forecasting UK Asylum Claims}
+    \newcommand{\dateRange}{2001Q1--2025Q3}
+    \newcommand{\obsN}{99}
+    \newcommand{\testShare}{20\%}
+    \newcommand{\bestModel}{<Model>}
+    \newcommand{\bestRMSFE}{<RMSFE>}
+    \newcommand{\bestMAFE}{<MAFE>}
+    \newcommand{\bestDirAcc}{<DirAcc>}
+
+    % Metrics table placeholders (fill from comparison_df)
+    \newcommand{\metricsTable}{%
+    \begin{tabular}{lccc}
+    \toprule
+    Model & RMSFE & MAFE & DirAcc \\
+    \midrule
+    Mean & <rmsfe> & <mafe> & <diracc> \\
+    Random Walk & <rmsfe> & <mafe> & <diracc> \\
+    RW w/ Drift & <rmsfe> & <mafe> & <diracc> \\
+    Seasonal RW & <rmsfe> & <mafe> & <diracc> \\
+    ARIMA$(p,q)$ & <rmsfe> & <mafe> & <diracc> \\
+    SARIMA$(p,q)(P,Q)_4$ & <rmsfe> & <mafe> & <diracc> \\
+    \bottomrule
+    \end{tabular}%
+    }
+
+    \title[\projectTitle]{\projectTitle}
+    \author{\studentA \and \studentB}
+    \date{\today}
+
+    \begin{document}
+
+    % Slide 1
+    \begin{frame}
+    \titlepage
+    \vspace{-0.5em}
+    \begin{itemize}
+        \item File names for submission: \texttt{lastname1\_lastname2.pdf} (report and slides)
+        \item Each student presents individually; keep slides \(\leq 10\)
+    \end{itemize}
+    \end{frame}
+
+    % Slide 2: Research Question & Motivation
+    \begin{frame}{Research Question \& Motivation}
+    \textbf{Research Question:} Can UK asylum claims be forecasted using economic \& conflict indicators?
+    
+    \vspace{0.5em}
+    \textbf{Push-Pull Framework:}
+    \begin{itemize}
+        \item \textbf{Push factors:} Armed conflicts, political instability compel people to flee
+        \item \textbf{Pull factors:} Economic prosperity, labor market conditions influence destination choice
+    \end{itemize}
+    
+    \vspace{0.5em}
+    \textbf{Why it matters:}
+    \begin{itemize}
+        \item UK asylum claims: 5,000--30,000 per quarter (2001Q1--2025Q3)
+        \item Sudden surges strain public resources and administrative capacity
+        \item Forecasting enables informed Home Office planning
+    \end{itemize}
+    \end{frame}
+
+    % Slide 3: Data & Variables
+    \begin{frame}{Data \& Variables}
+    \textbf{Dataset:} Quarterly, 2001Q1--2025Q3 (N=99); 80/20 train/test split
+    
+    \vspace{0.5em}
+    \textbf{Target:} UK asylum claims (Home Office), log-differenced
+    
+    \vspace{0.5em}
+    \begin{columns}
+    \begin{column}{0.48\textwidth}
+    \textbf{Pull Factors (5):}
+    \begin{itemize}
+        \item GDP growth
+        \item Unemployment rate
+        \item CPIH inflation
+        \item Economic Policy Uncertainty
+        \item GBP exchange rate
+    \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+    \textbf{Push Factors (3):}
+    \begin{itemize}
+        \item UCDP battle deaths
+        \item GED conflict events
+        \item Active conflicts
+    \end{itemize}
+    \end{column}
+    \end{columns}
+    \vspace{0.5em}
+    \IfFileExists{figures/variables_overview.png}{%
+        \centering\includegraphics[width=0.75\linewidth]{figures/variables_overview.png}%
+    }{\centering \textit{Run notebook to generate figures/variables_overview.png}}
+    \end{frame}
+
+    % Slide 4: Methodology
+    \begin{frame}{Methodology}
+    \begin{itemize}
+        \item Applied log then first difference: stabilizes variance and removes unit root.
+        \item No additional exogenous variables in benchmark set (univariate focus).
+        \item Inversion path: cumulative sum of diffs + exponentiate to recover levels if needed.
+        \item Missing values and outliers: handled upstream in processed dataset.
+    \end{itemize}
+    \end{frame}
+
+    % Slide 5
+    \begin{frame}{Methods and Evaluation}
+    \begin{itemize}
+        \item Forecast horizon: 1-step ahead.
+        \item Estimation window: expanding (recursive) to mimic real-time learning.
+        \item Model selection: AIC grid search for ARIMA/SARIMA orders (d=0, D=0).
+        \item Metrics: RMSFE, MAFE, Directional Accuracy on test set.
+        \item Software: Python (pandas, statsmodels, custom \texttt{src.models}).
+    \end{itemize}
+    \end{frame}
+
+    % Slide 6
+    \begin{frame}{Benchmark Models \& Performance}
+    \textbf{Models tested:}
+    \begin{itemize}
+        \item Naïve: Mean, Random Walk, RW w/ Drift, Seasonal RW
+        \item ARIMA$(p,0,q)$: $\phi(L)y_t=c+\theta(L)u_t$ (selected: $(3,0,3)$)
+        \item SARIMA$(p,0,q)(P,0,Q)_4$: $\phi(L)\Phi(L^4)y_t=c+\theta(L)\Theta(L^4)u_t$ (selected: $(0,0,0)(1,0,1)_4$)
+    \end{itemize}
+    \vspace{0.5em}
+    \textbf{Results (20\% test set):}
+    \begin{center}
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{RMSFE} & \textbf{MAFE} & \textbf{Dir. Acc.} \\
+        \midrule
+        SARIMA$(0,0,0)(1,0,1)_4$ & \textbf{0.2238} & 0.1851 & \textbf{75\%} \\
+        ARIMA$(3,0,3)$ & 0.2319 & \textbf{0.1801} & 70\% \\
+        Seasonal RW & 0.2764 & 0.1909 & 75\% \\
+        Mean & 0.2706 & 0.2248 & 45\% \\
+        Random Walk & 0.3923 & 0.3443 & 50\% \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    \vspace{0.3em}
+    \small \textit{Best: SARIMA$(0,0,0)(1,0,1)_4$ captures quarterly seasonality effectively.}
+    \end{frame}
+
+    % Slide 6: Alternative Model - SARIMAX
+    \begin{frame}{Alternative Model: SARIMAX with Exogenous Variables}
+    \textbf{Research Question:} Do macroeconomic indicators improve forecasts?
+    
+    \vspace{0.5em}
+    \textbf{Model:} SARIMAX$(2,0,1)(1,0,1)_4$
+    \begin{equation*}
+    \phi(L)\Phi(L^4)y_t = c + \boldsymbol{\beta}'\mathbf{X}_t + \theta(L)\Theta(L^4)u_t
+    \end{equation*}
+    
+    \vspace{0.5em}
+    \textbf{Exogenous variables ($\mathbf{X}_t$):}
+    \begin{itemize}
+        \item UK GDP growth (log-diff)
+        \item Unemployment rate (first-diff)
+        \item CPIH inflation (first-diff)
+        \item Economic Policy Uncertainty index (log-diff)
+        \item GBP exchange rate (log-diff)
+    \end{itemize}
+    
+    \vspace{0.3em}
+    \textit{Hypothesis: Pull factors (economic conditions) contain predictive information beyond past asylum claims alone.}
+    \end{frame}
+
+    % Slide 7: Model Comparison
+    \begin{frame}{Model Comparison: Benchmark vs. Alternative}
+    \begin{itemize}
+        \item Visual comparison of test-period forecasts vs. actual log-diff claims.
+        \item Checks ability to track turning points and sign of changes.
+    \end{itemize}
+    \vspace{0.5em}
+    \IfFileExists{figures/forecasts_vs_actuals.png}{%
+        \centering\includegraphics[width=0.92\linewidth]{figures/forecasts_vs_actuals.png}%
+    }{\centering \textit{Run notebook to generate figures/forecasts_vs_actuals.png}}
+    \end{frame}
+
+    % Slide 10
+    \begin{frame}{Diagnostics and Takeaways}
+    \begin{itemize}
+        \item Residual checks (best model): mean near zero, ACF within bounds, QQ-plot for normality.
+        \item Ljung-Box p-values (lags 4/8/12): report from notebook; want $p>0.05$.
+        \item Interpretation: summarise bias/variance trade-offs and robustness.
+        \item Next steps: add exogenous variables (SARIMAX/VAR-X), alternative ML models; stability checks.
+    \end{itemize}
+    \vspace{0.5em}
+    \IfFileExists{figures/best_model_diagnostics.png}{%
+        \centering\includegraphics[width=0.9\linewidth]{figures/best_model_diagnostics.png}%
+    }{\centering \textit{Run notebook to generate figures/best_model_diagnostics.png}}
+    \end{frame}
+
+    \end{document}

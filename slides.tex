@@ -1,0 +1,219 @@
+% Beamer presentation for UK Asylum Claims forecasting
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+% Color accents
+\definecolor{accentA}{HTML}{2E86AB}
+\definecolor{accentB}{HTML}{A23B72}
+\definecolor{accentC}{HTML}{06A77D}
+
+% Fill these before submission
+\newcommand{\studentA}{Lastname1}
+\newcommand{\studentB}{Lastname2}
+
+\title[Forecasting UK Asylum Claims]{Forecasting UK Asylum Claims: \\
+The Role of Global Conflicts and Economic Conditions}
+\author{\studentA \and \studentB}
+\date{December 2025}
+
+\begin{document}
+
+% Slide 1: Title
+\begin{frame}
+\titlepage
+\vspace{-0.5em}
+\begin{itemize}
+    \item File names for submission: \texttt{lastname1\_lastname2.pdf} (report and slides)
+    \item Each student presents individually; keep slides \(\leq 10\)
+\end{itemize}
+\end{frame}
+
+% Slide 2: Research Question & Motivation
+\begin{frame}{Objective}
+\textbf{Main Question:} Can UK asylum claims be forecasted using economic \& conflict indicators?
+
+\vspace{0.5em}
+\textbf{Factors:}
+\begin{itemize}
+    \item \textbf UK GDP, unemployment, CPIH inflation, EPU, GBP broad FX, UCDP battle deaths, GED events, active conflicts (quarterly aggregates).
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{Why it matters:}
+\begin{itemize}
+    \item UK asylum claims: 5,000--30,000 per quarter (2001Q1--2025Q3)
+    \item Sudden surges strain public resources and administrative capacity
+    \item Forecasting enables informed Home Office planning
+\end{itemize}
+\end{frame}
+    
+
+% Slide 3: Data & Variables
+\begin{frame}{Data \& Variables}
+\textbf{Dataset:} Quarterly, 2001Q1--2025Q3 (N=99); 80/20 train/test split
+
+\vspace{0.5em}
+\textbf{Target:} UK asylum claims (Home Office), log-differenced
+
+\vspace{0.5em}
+\vspace{0.5em}
+\IfFileExists{figures/variables_overview.png}{%
+    \centering\includegraphics[width=0.85\linewidth]{figures/variables_overview.png}%
+}{\centering \textit{}}
+\end{frame}
+
+% Slide 4: Methodology
+\begin{frame}{Methodology}
+\begin{columns}
+\begin{column}{0.55\textwidth}
+\textbf{Transformations:}
+\begin{itemize}
+    \item Log-differencing for stationarity
+    \item Stabilizes variance, removes unit root
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{Models:}
+\begin{itemize}
+    \item \textbf{Benchmark:} SARIMA 
+    \item \textbf{Alternative:} SARIMAX (with macro variables)
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{Evaluation:}
+\begin{itemize}
+    \item Expanding window CV (80/20 split)
+    \item Metrics: RMSFE, MAFE, Dir. Acc.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 5: Benchmark Results
+\begin{frame}{Benchmark Results}
+\textbf{Models tested:}
+\begin{itemize}
+    \item  Mean, Random Walk, RW w/ Drift, Seasonal RW
+    \item ARIMA$(p,0,q)$: $\phi(L)y_t=c+\theta(L)u_t$ (selected: $(3,0,3)$)
+    \item SARIMA$(p,0,q)(P,0,Q)_4$: $\phi(L)\Phi(L^4)y_t=c+\theta(L)\Theta(L^4)u_t$ (selected: $(0,0,0)(1,0,1)_4$)
+\end{itemize}
+\vspace{0.5em}
+\textbf{Results (20\% test set):}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+    \toprule
+    \textbf{Model} & \textbf{RMSFE} & \textbf{MAFE} & \textbf{Dir. Acc.} \\
+    \midrule
+    SARIMA$(0,0,0)(1,0,1)_4$ & \textbf{0.2238} & 0.1851 & \textbf{75\%} \\
+    ARIMA$(3,0,3)$ & 0.2319 & \textbf{0.1801} & 70\% \\
+    Seasonal RW & 0.2764 & 0.1909 & 75\% \\
+    Mean & 0.2706 & 0.2248 & 45\% \\
+    Random Walk & 0.3923 & 0.3443 & 50\% \\
+    \bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.3em}
+\small \textit{Best: SARIMA$(0,0,0)(1,0,1)_4$ captures quarterly seasonality effectively.}
+\end{frame}
+
+% Slide 6: Alternative Model - SARIMAX
+\begin{frame}{Alternative Model: SARIMAX with Exogenous Variables}
+\textbf{Research Question:} Do macroeconomic indicators improve forecasts?
+
+\vspace{0.5em}
+\textbf{Model:} SARIMAX$(2,0,1)(1,0,1)_4$
+\begin{equation*}
+\phi(L)\Phi(L^4)y_t = c + \boldsymbol{\beta}'\mathbf{X}_t + \theta(L)\Theta(L^4)u_t
+\end{equation*}
+
+\vspace{0.5em}
+\textbf{Exogenous variables ($\mathbf{X}_t$):}
+\begin{itemize}
+    \item UK GDP growth (log-diff)
+    \item Unemployment rate (first-diff)
+    \item CPIH inflation (first-diff)
+    \item Economic Policy Uncertainty index (log-diff)
+    \item GBP exchange rate (log-diff)
+\end{itemize}
+
+\vspace{0.3em}
+\textit{Hypothesis: Pull factors (economic conditions) contain predictive information beyond past asylum claims alone.}
+\end{frame}
+
+% Slide 7: Model Comparison
+\begin{frame}{Model Comparison: Benchmark vs. Alternative}
+\begin{columns}
+
+% Left column
+\begin{column}{0.48\textwidth}
+\textbf{Benchmark:}
+\begin{itemize}
+    \item SARIMA$(0,0,0)(1,0,1)_4$
+    \item Univariate (no exogenous)
+    \item RMSFE: 0.2238
+    \item Dir. Acc: 75\%
+\end{itemize}
+
+\vspace{0.5em}
+
+\textbf{Alternative:}
+\begin{itemize}
+    \item SARIMAX$(2,0,1)(1,0,1)_4$
+    \item With macro variables
+    \item RMSFE: 0.2043
+    \item Dir. Acc: 80\%
+\end{itemize}
+
+\vspace{0.5em}
+\end{column}
+
+% Right column
+\begin{column}{0.50\textwidth}
+\hspace*{-5.5em}% shift image left
+\IfFileExists{figures/model_comparison_bars.png}{%
+    \includegraphics[width=1.34\linewidth]{figures/model_comparison_bars.png}%
+}{}
+\end{column}
+
+\end{columns}
+\end{frame}
+
+% Slide 8: Diagnostics
+\begin{frame}{Diagnostics \& Robustness}
+\vspace{0.5em}
+\IfFileExists{figures/best_model_diagnostics.png}{%
+    \centering\includegraphics[width=0.75\linewidth]{figures/best_model_diagnostics.png}%
+}{\centering \textit{Run script to generate figures/best_model_diagnostics.png}}
+\end{frame}
+
+% Slide 9: Conclusions
+\begin{frame}{Conclusions \& Policy Implications}
+\textbf{Key Findings:}
+\begin{enumerate}
+    \item \textbf{Seasonal patterns dominate:} SARIMA captures quarterly cycles effectively
+    \item \textbf{Economic conditions matter:} UK macro variables improve forecasts (+8.7\% RMSFE)
+    \item \textbf{Global conflict measures did not help:} Aggregated push factors lack predictive power
+\end{enumerate}
+
+\vspace{0.5em}
+\textbf{Policy Relevance:}
+\begin{itemize}
+    \item 80\% directional accuracy useful for Home Office resource planning
+    \item Migration forecasts should integrate macroeconomic projections
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{Limitations \& Next Steps:}
+\begin{itemize}
+    \item COVID-19 structural breaks; ex-post exogenous variables
+\end{itemize}
+\end{frame}
+
+\end{document}
